@@ -27,7 +27,12 @@ static ALLOCATOR: PeakAllocator = PeakAllocator::new();
 
 fn main() {
     let corpus = corpus::Corpus::from_env();
-    println!("corpus: {} bytes", corpus.text().len());
+    // fastobo's threaded parser starts one thread for each.
+    let processors = std::thread::available_parallelism().map_or(1, usize::from);
+    println!(
+        "corpus: {} bytes; {processors} processors",
+        corpus.text().len()
+    );
     if let Some(subject) = Subject::from_env() {
         for _ in 0..10 {
             subject.execute(&corpus);

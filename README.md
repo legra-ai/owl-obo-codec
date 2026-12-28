@@ -133,6 +133,16 @@ CPU time is that of all threads together, on an Apple Silicon laptop. The peak
 heap comes from a counting allocator and does not include the text of the
 document, which is in memory for every reader.
 
+By the clock, on a GitHub-hosted `ubuntu-latest` runner with 4 processors and a
+generated ontology of 40,000 terms and 21 MB, the median of five runs:
+
+| Reader | Threads | Time |
+| --- | ---: | ---: |
+| this reader, axioms | 1 | 0.59 s |
+| fastobo and fastobo-owl, axioms | 4 | 1.90 s |
+| fastobo, frames one at a time, no axioms | 1 | 2.07 s |
+| fastobo, whole document, no axioms | 4 | 1.11 s |
+
 The two do not give the same axioms: for GO, this reader gives 608,458 and
 fastobo-owl 593,845. This reader gives exactly those that ROBOT 1.9.11 gives.
 

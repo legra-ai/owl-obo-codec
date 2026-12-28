@@ -112,6 +112,42 @@ that are only mentioned, and three properties in ZFA where ROBOT leaves out an
 `idspace`. In these and ChEBI, 504,000 terms together, no term has two frames,
 and no definition has a single operand. Reading ChEBI takes 5 MB of memory.
 
+## Performance
+
+`cargo bench --bench comparison` compares this reader with
+[fastobo](https://github.com/fastobo/fastobo) 0.15.5, which reads OBO into
+frames, and fastobo-owl 0.3.3, which makes OWL axioms of them. This reader makes
+the axioms while it reads.
+
+| Document | Reader | CPU time | Peak heap |
+| --- | --- | ---: | ---: |
+| GO, 37 MB | this reader, axioms | 0.75 s | 0.5 MiB |
+| | fastobo and fastobo-owl, axioms | 6.4 s | 241 MiB |
+| | fastobo, frames one at a time, no axioms | 2.96 s | 5.8 MiB |
+| | fastobo, whole document in several threads, no axioms | 4.7 s | 101 MiB |
+| HP, 11 MB | this reader, axioms | 0.23 s | 0.1 MiB |
+| | fastobo and fastobo-owl, axioms | 1.93 s | 64 MiB |
+| | fastobo, frames one at a time, no axioms | 0.95 s | 2.3 MiB |
+
+CPU time is that of all threads together, on an Apple Silicon laptop. The peak
+heap comes from a counting allocator and does not include the text of the
+document, which is in memory for every reader.
+
+The two do not give the same axioms: for GO, this reader gives 608,458 and
+fastobo-owl 593,845. This reader gives exactly those that ROBOT 1.9.11 gives.
+
+| Where | The specification | ROBOT and this reader | fastobo-owl |
+| --- | --- | --- | --- |
+| An `alt_id` | an annotation | also a deprecated class that points to the term | as the specification |
+| Annotation properties in use | nothing | their declarations and labels | as the specification |
+| `created_by`, `creation_date` | `dc:creator`, `dc:date` | `oboInOwl:created_by`, `oboInOwl:creation_date` | as the specification |
+| A relation such as `part_of` with an `xref` to BFO or RO | the IRI of the `xref`, and the name as `oboInOwl:shorthand` | as the specification | an IRI of the ontology, with `EquivalentObjectProperties` to the other |
+
+What only ROBOT and this reader give comes from the OWL API, which ROBOT uses.
+
+The weekly [competitor watch](.github/workflows/competitor-watch.yml) runs the
+comparison again and opens an issue when one of them wins.
+
 ## Where the grammar and the files in use differ
 
 The specification leaves some things open, and published files use forms that

@@ -1,5 +1,6 @@
 version: 2
 updates:
+  # Tracks the benchmark competitors too: they are development dependencies.
   - package-ecosystem: cargo
     directory: /
     schedule:
@@ -21,6 +22,11 @@ updates:
         - rhusky
     allow:
       - dependency-type: all
+    # Only the benchmark uses it, in the version that fastobo-owl gives its
+    # axioms in. fastobo-owl itself is updated.
+    ignore:
+      - dependency-name: horned-owl
+        update-types: ['version-update:semver-major']
     groups:
       # Without update-types: a new 0.0.x version is no minor or patch update.
       own-crates:

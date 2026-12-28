@@ -6,8 +6,10 @@ mod ontology;
 mod support;
 
 use {
-    ontology::{events, limits, relations},
-    owl_obo_codec::{MeaningError, OboEvent, OboReader, ReadError, Untranslated},
+    ontology::{events, events_with, limits, relations, size},
+    owl_obo_codec::{
+        Limits, MeaningError, OboEvent, OboReader, ReadError, Relations, Untranslated,
+    },
     owl_structural_model::{Axiom, ClassExpression, OntologyId},
 };
 
@@ -239,6 +241,17 @@ async fn a_header_clause_that_does_not_count_is_reported() {
     let same = "ontology: one\nontology: one\nidspace: p http://a.org/\nidspace: p http://a.org/\n";
     assert_eq!(reports(same).await, []);
 
+    // Nor does one that says the same as the clause that counts.
+    let again = "ontology: one\nontology: two\nontology: one\n\
+         idspace: p http://a.org/\nidspace: p http://b.org/\nidspace: p http://a.org/\n";
+    assert_eq!(
+        reports(again).await,
+        [
+            clause("ontology", "two"),
+            clause("idspace", "p http://b.org/")
+        ]
+    );
+
     let version = "1".to_owned();
     assert_eq!(
         reports("data-version: 1\n").await,
@@ -308,4 +321,31 @@ async fn a_declaration_in_owl_axioms_does_not_change_a_relationship() {
             ..
         }
     )));
+}
+
+/// The time for a header grows with its length, not with the square of it.
+#[tokio::test]
+async fn a_header_can_have_very_many_clauses() {
+    const CLAUSES: usize = 20_000;
+    let mut document = String::from(HEADER);
+    for number in 0..CLAUSES {
+        // Each prefix twice, and the second time with another address.
+        let prefix = number % (CLAUSES / 2);
+        document += &format!("idspace: p{prefix} http://e.org/{number}/\n");
+        document += "ontology: other\n";
+    }
+    document += "\n[Term]\nid: p7:x\n";
+    let limits = Limits::uniform(size(1 << 24));
+    let events = events_with(&document, limits, Relations::new())
+        .await
+        .unwrap();
+    let overruled = events.iter().filter(|event| {
+        matches!(event, OboEvent::Untranslated(Untranslated::HeaderClause { tag, .. })
+            if tag == "idspace")
+    });
+    assert_eq!(overruled.count(), CLAUSES / 2);
+    // The last address of the prefix counts.
+    let path = format!("/{}/x", CLAUSES / 2 + 7);
+    let is_term = |event: &OboEvent| format!("{event:?}").contains(&path);
+    assert!(events.iter().any(is_term), "{path}");
 }

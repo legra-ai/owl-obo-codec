@@ -1,6 +1,5 @@
 version: 2
 updates:
-  # Tracks the benchmark competitors too: they are development dependencies.
   - package-ecosystem: cargo
     directory: /
     schedule:
@@ -23,6 +22,19 @@ updates:
     allow:
       - dependency-type: all
     groups:
+      # Without update-types: a new 0.0.x version is no minor or patch update.
+      own-crates:
+        applies-to: version-updates
+        patterns:
+          - async-fs-io
+          - iri-namespace
+          - iri-rfc3987
+          - memory-budget
+          - owl-functional-codec
+          - owl-structural-model
+          - rdf-structural-model
+          - rdf-winnow
+          - rhusky
       compatible:
         update-types: [minor, patch]
         patterns: ['*']

@@ -15,6 +15,10 @@ use {
     iri_rfc3987::Iri,
     owl_structural_model::{Annotation, AnnotationValue, Axiom, AxiomAnnotations, OntologyId},
     rdf_structural_model::DocumentPosition,
+    std::{
+        borrow::Cow,
+        collections::{HashMap, hash_map::Entry},
+    },
 };
 
 /// The clauses before the first frame. Their order has no meaning, so all of
@@ -67,26 +71,24 @@ impl Header {
             .collect()
     }
 
-    /// Whether another clause says the same thing and is the one that counts.
-    fn is_overruled(&self, at: usize) -> Result<bool, ReadError> {
-        let clause = &self.clauses[at];
-        let rival = |other: &&HeldClause| other.tag == clause.tag && other.text != clause.text;
-        let mut earlier = self.clauses[..at].iter().filter(rival);
-        let mut later = self.clauses[at + 1..].iter().filter(rival);
-        Ok(match clause.tag.as_str() {
-            "ontology" | "data-version" | "default-namespace" => earlier.next().is_some(),
-            "logical-definition-view-relation" => later.next().is_some(),
-            "idspace" => {
-                let prefix = clause.value().identifier()?;
-                later.any(|other| {
-                    other
-                        .value()
-                        .identifier()
-                        .is_ok_and(|other| other == prefix)
-                })
+    /// The clause that counts, for each thing that only one clause can say.
+    fn counting(&self) -> Result<Counting<'_>, ReadError> {
+        let mut counting = HashMap::new();
+        for clause in &self.clauses {
+            let Some((turn, subject)) = clause.subject()? else {
+                continue;
+            };
+            match (turn, counting.entry(subject)) {
+                (_, Entry::Vacant(place)) => {
+                    place.insert(clause.text.as_str());
+                }
+                (Turn::Last, Entry::Occupied(mut place)) => {
+                    place.insert(&clause.text);
+                }
+                (Turn::First, Entry::Occupied(_)) => {}
             }
-            _ => false,
-        })
+        }
+        Ok(Counting(counting))
     }
 
     fn first(&self, tag: &str) -> Option<&HeldClause> {
@@ -94,9 +96,45 @@ impl Header {
     }
 }
 
+/// Which of several clauses about the same thing counts.
+#[derive(Debug, Clone, Copy)]
+enum Turn {
+    First,
+    Last,
+}
+
+/// What a clause is about: its tag, and for an `idspace` also the prefix.
+type Subject<'a> = (&'a str, Cow<'a, str>);
+
+/// The value of the clause that counts for each subject.
+// bounded: one entry for each clause of the header.
+struct Counting<'a>(HashMap<Subject<'a>, &'a str>);
+
+impl Counting<'_> {
+    /// Whether another clause about the same thing counts, and says something
+    /// else.
+    fn overrules(&self, clause: &HeldClause) -> Result<bool, ReadError> {
+        Ok(clause
+            .subject()?
+            .and_then(|(_, subject)| self.0.get(&subject))
+            .is_some_and(|counts| *counts != clause.text))
+    }
+}
+
 impl HeldClause {
     fn value(&self) -> Value<'_> {
         Value::at(&self.text, self.value_at)
+    }
+
+    /// What it is about if only one clause can say that.
+    fn subject(&self) -> Result<Option<(Turn, Subject<'_>)>, ReadError> {
+        let (turn, prefix) = match self.tag.as_str() {
+            "ontology" | "data-version" | "default-namespace" => (Turn::First, Cow::Borrowed("")),
+            "logical-definition-view-relation" => (Turn::Last, Cow::Borrowed("")),
+            "idspace" => (Turn::Last, self.value().identifier()?),
+            _ => return Ok(None),
+        };
+        Ok(Some((turn, (&self.tag, prefix))))
     }
 }
 
@@ -134,9 +172,10 @@ impl Translator {
         self.namespace = header
             .first("default-namespace")
             .map(|clause| clause.value().unquoted().into_owned());
-        for (at, clause) in header.clauses.iter().enumerate() {
+        let counting = header.counting()?;
+        for clause in &header.clauses {
             self.at = clause.at;
-            if header.is_overruled(at)? {
+            if counting.overrules(clause)? {
                 self.untranslated(Untranslated::HeaderClause {
                     tag: clause.tag.clone(),
                     value: clause.text.clone(),

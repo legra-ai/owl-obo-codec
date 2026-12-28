@@ -194,7 +194,7 @@ dependencies = [
 
 [[package]]
 name = "owl-obo-codec"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "iri-rfc3987",
  "owl-functional-codec",

@@ -1,0 +1,91 @@
+format-version: 1.4
+ontology: test
+treat-xrefs-as-equivalent: BFO
+
+[Term]
+id: A:1
+name: a {q="v", foo=bar}
+comment: hello! world {x} y
+synonym: "s0" []
+synonym: "s2" BROAD UNKNOWN_TYPE []
+xref: some thing here "d" {source="q"}
+xref: http://x.org/a,b
+is_a: A:2 {gci_relation="part_of", gci_filler="A:3", note="n"}
+is_anonymous: true
+builtin: false
+creation_date: 2010-02-15T11:30:00Z
+unknown_tag: a value {k="v"}
+shorty: used
+property_value: http://x.org/p http://x.org/v
+property_value: shorty "5" xsd:integer
+property_value: shorty A:7 {k="w"}
+disjoint_from: A:4
+equivalent_to: A:5 {k="v"}
+relationship: unused A:6 {cardinality="0"}
+relationship: part_of A:x/y
+relationship: part_of rdfs:label
+subset: nosuch
+
+[Term]
+id: rdfs:Class
+name: std
+
+[Typedef]
+id: FOO:1
+name: prefixed with xref
+xref: BFO:0000050
+is_a: part_of
+domain: A:1
+range: A:2
+inverse_of: q2
+disjoint_from: q2
+equivalent_to: q2
+relationship: shorty q2
+relationship: part_of q2
+intersection_of: q2
+intersection_of: part_of
+union_of: q2
+union_of: part_of
+disjoint_over: q2
+is_cyclic: true
+is_transitive: false
+is_reflexive: true
+is_symmetric: true
+is_asymmetric: true
+is_anti_symmetric: true
+is_functional: true
+is_inverse_functional: true
+expand_expression_to: "text ?X" [A:1]
+expand_assertion_to: "text ?X ?Y" []
+holds_over_chain: part_of q2 {k="v"}
+alt_id: OLD:1
+is_obsolete: true
+replaced_by: part_of
+consider: q2
+is_class_level: true
+
+[Typedef]
+id: part_of
+xref: GOC:x
+name: part of
+
+[Typedef]
+id: shorty
+xref: X:9
+is_metadata_tag: true
+is_a: FOO:1
+is_transitive: true
+alt_id: OLD:2
+
+[Typedef]
+id: q2
+
+[Term]
+id: A:8
+relationship: FOO:1 A:9
+relationship: q2 A:9 {all_some="true"}
+
+[Term]
+id: A:10
+union_of: A:2 {source="S:1"}
+union_of: A:3 {source="S:2"}

@@ -1,0 +1,27 @@
+[package]
+name = "owl-obo-codec"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.99.1"
+description = "Streaming reader of OBO 1.4 ontologies as OWL 2 axioms"
+repository = "https://github.com/legra-ai/owl-obo-codec"
+license = "Apache-2.0"
+readme = "README.md"
+keywords = ["obo", "owl", "ontology", "bioinformatics", "semantic-web"]
+categories = ["parser-implementations"]
+include = ["/src", "/tests", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE"]
+
+[dependencies]
+iri-rfc3987 = "0.3.31"
+owl-functional-codec = "0.0.25"
+owl-structural-model = "2.3.49"
+rdf-structural-model = "0.7.39"
+thiserror = "2"
+tokio = { version = "1", features = ["io-util"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt", "io-util", "fs"] }
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"

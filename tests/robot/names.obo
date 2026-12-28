@@ -1,0 +1,43 @@
+format-version: 1.4
+default-namespace: dns
+idspace: terms http://purl.org/dc/terms/ 
+idspace: ab http://ab.org/ "text"
+ontology: test
+property_value: terms:title "t" xsd:string
+property_value: terms:license http://x.org/l
+property_value: ab:c_d "t" xsd:string
+
+[Term]
+id: A:1
+name: one
+alt_id: A:9
+def: "d" [X:1] {foo="w", source="s", name="n", comment="c", terms:x_y="1", ab:a_b="2", foo_bar="3", xref="x", created_by="me", rdfs:seeAlso="z", known="k", namespace="nq", id="iq", A:5="aa"}
+property_value: terms:x_y "x" xsd:string
+property_value: ab:c_d "x" xsd:string
+
+[Term]
+id: A:2
+name: two
+is_obsolete: true
+replaced_by: A:1
+
+[Term]
+id: terms:q_r
+namespace: own
+
+[Term]
+id: A:3
+relationship: ab:r_s A:4
+
+[Typedef]
+id: known
+is_metadata_tag: true
+
+[Typedef]
+id: r1
+xref: RO:7
+
+[Typedef]
+id: r9
+property_value: seeAlso "w" xsd:string
+property_value: seeAlso "x" xsd:string {seeAlso="y"}

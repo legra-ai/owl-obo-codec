@@ -1,0 +1,14 @@
+format-version: 1.4
+ontology: test
+property_value: owl:versionInfo "1" xsd:string
+
+[Term]
+id: A:1
+alt_id: A:2
+
+[Term]
+id: A:3
+
+[Term]
+id: A:4
+namespace: other

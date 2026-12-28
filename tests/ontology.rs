@@ -9,7 +9,7 @@ use {
     ontology::{events, events_with, limits, relations, size},
     owl_obo_codec::{
         Held, Limits, MeaningError, OboEvent, OboReader, ReadError, Relation, RelationLevel,
-        RelationRole, Relations, Untranslated,
+        RelationRole, Relations, SyntaxError, Untranslated,
     },
     owl_structural_model::{Axiom, ClassExpression, Individual},
     support::Pieces,
@@ -45,6 +45,23 @@ async fn untranslated(document: &str) -> Vec<Untranslated> {
         _ => None,
     });
     missing.collect()
+}
+
+/// A header clause with an unknown tag is an annotation, so a mark in its tag
+/// would silently turn the name of the ontology into one.
+#[tokio::test]
+async fn a_second_byte_order_mark_does_not_change_the_header() {
+    let header = "\u{FEFF}\u{FEFF}ontology: test\n";
+    for error in [
+        events(header).await.map(|_| ()).unwrap_err(),
+        relations(header).await.map(|_| ()).unwrap_err(),
+    ] {
+        assert!(
+            matches!(&error, ReadError::Syntax { position, error: SyntaxError::ByteOrderMark }
+                if position.byte_offset() == 3),
+            "{error}"
+        );
+    }
 }
 
 #[tokio::test]

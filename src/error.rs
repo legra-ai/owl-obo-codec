@@ -66,6 +66,10 @@ pub enum SyntaxError {
     /// A line is neither empty, nor a frame, nor a clause.
     #[error("expected a tag and a colon")]
     Tag,
+    /// A byte order mark that does not start the document, as two files
+    /// joined into one have it. It would become part of the tag.
+    #[error("a byte order mark belongs only at the start of the document")]
+    ByteOrderMark,
     /// A frame line has no closing bracket.
     #[error("expected ] after the name of the frame")]
     FrameEnd,

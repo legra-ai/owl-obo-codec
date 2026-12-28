@@ -116,6 +116,7 @@ jobs:
       - run: python3 scripts/test_grapharch_pages.py
       - run: python3 scripts/test_package.py
       - run: python3 -m unittest scripts/test_shared_actions_group.py
+      - run: python3 scripts/test_competitor_watch.py
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - run: cargo doc --locked --no-deps --all-features
 

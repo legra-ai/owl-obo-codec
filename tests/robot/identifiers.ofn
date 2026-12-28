@@ -1,0 +1,242 @@
+Prefix(:=<http://purl.obolibrary.org/obo/test.owl#>)
+Prefix(owl:=<http://www.w3.org/2002/07/owl#>)
+Prefix(rdf:=<http://www.w3.org/1999/02/22-rdf-syntax-ns#>)
+Prefix(xml:=<http://www.w3.org/XML/1998/namespace>)
+Prefix(xsd:=<http://www.w3.org/2001/XMLSchema#>)
+Prefix(MYNS:=<http://example.org/my#>)
+Prefix(rdfs:=<http://www.w3.org/2000/01/rdf-schema#>)
+
+
+Ontology(<http://purl.obolibrary.org/obo/test.owl>
+Annotation(<http://www.geneontology.org/formats/oboInOwl#date> "27:12:2026 10:00")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#default-namespace> "testns")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#hasOBOFormatVersion> "1.4")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#saved-by> "someone")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#unknown-tag> "some value")
+Annotation(rdfs:comment "a remark")
+
+Declaration(Class(<http://example.org/full#x>))
+Declaration(Class(<http://example.org/my#12>))
+Declaration(Class(<http://purl.obolibrary.org/obo/AB_0000001>))
+Declaration(Class(<http://purl.obolibrary.org/obo/AB_0000002>))
+Declaration(Class(<http://purl.obolibrary.org/obo/AB_0000009>))
+Declaration(Class(<http://purl.obolibrary.org/obo/AB_foo>))
+Declaration(Class(<http://purl.obolibrary.org/obo/A_B_1>))
+Declaration(Class(<http://purl.obolibrary.org/obo/AB_#foo_bar>))
+Declaration(Class(<http://purl.obolibrary.org/obo/test#noprefix>))
+Declaration(ObjectProperty(<http://purl.obolibrary.org/obo/RO_0000099>))
+Declaration(ObjectProperty(<http://purl.obolibrary.org/obo/test#undeclared_rel>))
+Declaration(AnnotationProperty(<http://purl.obolibrary.org/obo/IAO_0000115>))
+Declaration(AnnotationProperty(<http://purl.obolibrary.org/obo/IAO_0000231>))
+Declaration(AnnotationProperty(<http://purl.obolibrary.org/obo/IAO_0100001>))
+Declaration(AnnotationProperty(<http://purl.obolibrary.org/obo/test#ABBR>))
+Declaration(AnnotationProperty(<http://purl.obolibrary.org/obo/test#rel_x>))
+Declaration(AnnotationProperty(<http://purl.obolibrary.org/obo/test#seeAlso>))
+Declaration(AnnotationProperty(<http://purl.obolibrary.org/obo/test#slim_x>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#SubsetProperty>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#SynonymTypeProperty>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#consider>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#created_by>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#creation_date>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#date>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#default-namespace>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#hasAlternativeId>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#hasDbXref>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#hasExactSynonym>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#hasOBOFormatVersion>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#hasScope>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#hasSynonymType>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#id>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#inSubset>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#is_metadata_tag>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#saved-by>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#shorthand>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#source>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#unknown-tag>))
+Declaration(AnnotationProperty(rdfs:comment))
+Declaration(AnnotationProperty(rdfs:label))
+Declaration(AnnotationProperty(owl:deprecated))
+############################
+#   Annotation Properties
+############################
+
+# Annotation Property: <http://purl.obolibrary.org/obo/IAO_0000115> (definition)
+
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/IAO_0000115> "definition")
+
+# Annotation Property: <http://purl.obolibrary.org/obo/IAO_0100001> (term replaced by)
+
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/IAO_0100001> "term replaced by")
+
+# Annotation Property: <http://purl.obolibrary.org/obo/test#ABBR> (abbreviation)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasScope> <http://purl.obolibrary.org/obo/test#ABBR> <http://www.geneontology.org/formats/oboInOwl#hasExactSynonym>)
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/test#ABBR> "abbreviation")
+SubAnnotationPropertyOf(<http://purl.obolibrary.org/obo/test#ABBR> <http://www.geneontology.org/formats/oboInOwl#SynonymTypeProperty>)
+
+# Annotation Property: <http://purl.obolibrary.org/obo/test#rel_x> (rel x)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://purl.obolibrary.org/obo/test#rel_x> "testns")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/test#rel_x> "rel_x")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#is_metadata_tag> <http://purl.obolibrary.org/obo/test#rel_x> "true"^^xsd:boolean)
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/test#rel_x> "rel x")
+
+# Annotation Property: <http://purl.obolibrary.org/obo/test#slim_x> (<http://purl.obolibrary.org/obo/test#slim_x>)
+
+AnnotationAssertion(rdfs:comment <http://purl.obolibrary.org/obo/test#slim_x> "a slim")
+SubAnnotationPropertyOf(<http://purl.obolibrary.org/obo/test#slim_x> <http://www.geneontology.org/formats/oboInOwl#SubsetProperty>)
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#SubsetProperty> (subset_property)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#SubsetProperty> "subset_property")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#SynonymTypeProperty> (synonym_type_property)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#SynonymTypeProperty> "synonym_type_property")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#consider> (consider)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#consider> "consider")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#created_by> (created by)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#created_by> "created by")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#creation_date> (creation date)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#creation_date> "creation date")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#hasAlternativeId> (has_alternative_id)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#hasAlternativeId> "has_alternative_id")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#hasDbXref> (database_cross_reference)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#hasDbXref> "database_cross_reference")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#hasExactSynonym> (has_exact_synonym)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#hasExactSynonym> "has_exact_synonym")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#hasOBOFormatVersion> (has_obo_format_version)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#hasOBOFormatVersion> "has_obo_format_version")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> (has_obo_namespace)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> "has_obo_namespace")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#hasScope> (has_scope)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#hasScope> "has_scope")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#hasSynonymType> (has_synonym_type)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#hasSynonymType> "has_synonym_type")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#id> (id)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#id> "id")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#inSubset> (in_subset)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#inSubset> "in_subset")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#shorthand> (shorthand)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#shorthand> "shorthand")
+
+
+############################
+#   Object Properties
+############################
+
+# Object Property: <http://purl.obolibrary.org/obo/RO_0000099> (part of)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/RO_0000099> "BFO:0000050")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/RO_0000099> "OTHER:1")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/RO_0000099> "RO:0000099")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://purl.obolibrary.org/obo/RO_0000099> "testns")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/RO_0000099> "part_of")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#shorthand> <http://purl.obolibrary.org/obo/RO_0000099> "part_of")
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/RO_0000099> "part of")
+TransitiveObjectProperty(<http://purl.obolibrary.org/obo/RO_0000099>)
+
+
+
+############################
+#   Classes
+############################
+
+# Class: <http://example.org/full#x> (full address)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://example.org/full#x> "testns")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://example.org/full#x> "http://example.org/full#x")
+AnnotationAssertion(rdfs:label <http://example.org/full#x> "full address")
+
+# Class: <http://example.org/my#12> (own space)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://example.org/my#12> "testns")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://example.org/my#12> "MYNS:12")
+AnnotationAssertion(rdfs:label <http://example.org/my#12> "own space")
+
+# Class: <http://purl.obolibrary.org/obo/AB_0000001> (one)
+
+AnnotationAssertion(Annotation(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> "PMID:1") <http://purl.obolibrary.org/obo/IAO_0000115> <http://purl.obolibrary.org/obo/AB_0000001> "A one.")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#created_by> <http://purl.obolibrary.org/obo/AB_0000001> "me")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#creation_date> <http://purl.obolibrary.org/obo/AB_0000001> "2026-12-27T10:00:00Z")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasAlternativeId> <http://purl.obolibrary.org/obo/AB_0000001> "AB:0000009")
+AnnotationAssertion(Annotation(rdfs:label "desc") <http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/AB_0000001> "Z:9")
+AnnotationAssertion(Annotation(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> "X:1") Annotation(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> "Y:2") Annotation(<http://www.geneontology.org/formats/oboInOwl#hasSynonymType> <http://purl.obolibrary.org/obo/test#ABBR>) <http://www.geneontology.org/formats/oboInOwl#hasExactSynonym> <http://purl.obolibrary.org/obo/AB_0000001> "uno")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://purl.obolibrary.org/obo/AB_0000001> "other")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/AB_0000001> "AB:0000001")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#inSubset> <http://purl.obolibrary.org/obo/AB_0000001> <http://purl.obolibrary.org/obo/test#slim_x>)
+AnnotationAssertion(rdfs:comment <http://purl.obolibrary.org/obo/AB_0000001> "hi")
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/AB_0000001> "one")
+
+# Class: <http://purl.obolibrary.org/obo/AB_0000002> (<http://purl.obolibrary.org/obo/AB_0000002>)
+
+AnnotationAssertion(<http://purl.obolibrary.org/obo/IAO_0100001> <http://purl.obolibrary.org/obo/AB_0000002> <http://purl.obolibrary.org/obo/AB_foo>)
+AnnotationAssertion(<http://purl.obolibrary.org/obo/test#rel_x> <http://purl.obolibrary.org/obo/AB_0000002> <http://purl.obolibrary.org/obo/AB_foo>)
+AnnotationAssertion(<http://purl.obolibrary.org/obo/test#seeAlso> <http://purl.obolibrary.org/obo/AB_0000002> "text")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#consider> <http://purl.obolibrary.org/obo/AB_0000002> <http://purl.obolibrary.org/obo/AB_0000001>)
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://purl.obolibrary.org/obo/AB_0000002> "testns")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/AB_0000002> "AB:0000002")
+AnnotationAssertion(owl:deprecated <http://purl.obolibrary.org/obo/AB_0000002> "true"^^xsd:boolean)
+SubClassOf(Annotation(<http://www.geneontology.org/formats/oboInOwl#source> "S:1") <http://purl.obolibrary.org/obo/AB_0000002> <http://purl.obolibrary.org/obo/AB_0000001>)
+SubClassOf(<http://purl.obolibrary.org/obo/AB_0000002> ObjectSomeValuesFrom(<http://purl.obolibrary.org/obo/RO_0000099> <http://purl.obolibrary.org/obo/AB_foo>))
+SubClassOf(<http://purl.obolibrary.org/obo/AB_0000002> ObjectSomeValuesFrom(<http://purl.obolibrary.org/obo/test#undeclared_rel> <http://purl.obolibrary.org/obo/AB_foo>))
+
+# Class: <http://purl.obolibrary.org/obo/AB_0000009> (<http://purl.obolibrary.org/obo/AB_0000009>)
+
+AnnotationAssertion(<http://purl.obolibrary.org/obo/IAO_0000231> <http://purl.obolibrary.org/obo/AB_0000009> <http://purl.obolibrary.org/obo/IAO_0000227>)
+AnnotationAssertion(<http://purl.obolibrary.org/obo/IAO_0100001> <http://purl.obolibrary.org/obo/AB_0000009> <http://purl.obolibrary.org/obo/AB_0000001>)
+AnnotationAssertion(owl:deprecated <http://purl.obolibrary.org/obo/AB_0000009> "true"^^xsd:boolean)
+
+# Class: <http://purl.obolibrary.org/obo/AB_foo> (letters)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://purl.obolibrary.org/obo/AB_foo> "testns")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/AB_foo> "AB:foo")
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/AB_foo> "letters")
+
+# Class: <http://purl.obolibrary.org/obo/A_B_1> (prefix with underscore)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://purl.obolibrary.org/obo/A_B_1> "testns")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/A_B_1> "A_B:1")
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/A_B_1> "prefix with underscore")
+
+# Class: <http://purl.obolibrary.org/obo/AB_#foo_bar> (underscore)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://purl.obolibrary.org/obo/AB_#foo_bar> "testns")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/AB_#foo_bar> "AB:foo_bar")
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/AB_#foo_bar> "underscore")
+
+# Class: <http://purl.obolibrary.org/obo/test#noprefix> (no prefix)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasOBONamespace> <http://purl.obolibrary.org/obo/test#noprefix> "testns")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/test#noprefix> "noprefix")
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/test#noprefix> "no prefix")
+
+
+)

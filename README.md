@@ -1,2 +1,131 @@
 # owl-obo-codec
-Streaming reader of OBO 1.4 ontologies as OWL 2 axioms
+
+A streaming reader of [OBO 1.4](https://owlcollab.github.io/oboformat/doc/obo-syntax.html)
+documents. It gives the axioms of OWL 2 that a document stands for, one by one,
+as the types of `owl-structural-model`. Older documents, which say
+`format-version: 1.2`, are read in the same way.
+
+It does no file or network I/O of its own. It holds the header, one clause, the
+definition of the current term, the relations, and the names of the properties;
+each has a limit that you give, and more is a typed error.
+
+## Two passes
+
+`relationship: part_of X:2` is a class restriction or an annotation, and
+`part_of` can stand for `BFO:0000050`. The frame of `part_of` says which, and it
+often stands at the end of the document. So a document is read twice:
+
+```rust
+use std::num::NonZeroUsize;
+
+use owl_obo_codec::{Limits, OboEvent, OboReader, ReadError};
+use tokio::io::AsyncRead;
+
+/// `first` and `second` give the same document.
+async fn read<R: AsyncRead + Unpin + Send>(
+    first: R,
+    second: R,
+    limits: Limits,
+    held_bytes: NonZeroUsize,
+) -> Result<(), ReadError> {
+    let relations = OboReader::declared_relations(first, limits, held_bytes).await?;
+    let mut reader = OboReader::new(second, limits, relations);
+    loop {
+        match reader.next_event().await? {
+            OboEvent::Axiom(axiom) => println!("{axiom:?}"),
+            OboEvent::Untranslated(what) => eprintln!("no axiom for {what:?}"),
+            OboEvent::End => return Ok(()),
+            _ => {}
+        }
+    }
+}
+```
+
+A relation that the document does not declare is an object property. If the
+document has imports, it could be anything, so that is an error: add the
+relations of the imported documents with `Relations::declare`.
+
+`first` and `second` must give the same document. The second pass cannot see
+whether they do. If they differ, a relationship can become an annotation or the
+other way round, or a relation can get another IRI; the reader does not fail
+because of it. A program that reads a file which others may change can compare
+its checksum in both passes.
+
+What a relation is, only its `[Typedef]` or your `Relations` say. A declaration
+in `owl-axioms` does not change it, as in ROBOT.
+
+## What has no axiom
+
+`OboEvent::Untranslated` tells of everything that was read and has no axiom, and
+`OboReader::untranslated_count` counts it. Until the count is zero, the axioms
+are not all that the document says. It is one of these:
+
+- a qualifier that has no effect, such as `cardinality` on an `is_a`, or a
+  `gci_relation` without a `gci_filler`. The axiom is as without it;
+- the description or the qualifiers of one reference in the list of a `def` or
+  `synonym`. The reference itself is an annotation;
+- an `alt_id` of an object property. The other ID is declared and replaced, but
+  no annotation names it as an alternative;
+- a header clause that another one overrules, such as a second `ontology`, and
+  the description of an `idspace`;
+- the name of an ontology in `owl-axioms` that is not the one of the header;
+- a header macro, `treat-xrefs-as-...`. The references stay annotations;
+- `intersection_of` and `union_of` of a relation, and a `relationship` between
+  relations that is no annotation;
+- an `is_a` of an annotation property;
+- a frame that OBO 1.4 does not have;
+- an import that is not an IRI, and a `data-version` where the ontology has no
+  name, or an IRI as its name.
+
+Classes that a document only mentions are not declared, because that would take
+a list of all terms.
+
+## Compared with ROBOT
+
+Published ontologies are mostly made with ROBOT, which uses the OWL API. Where
+that differs from the specification, this reader does what ROBOT does, so that
+the same term has the same IRI and annotations in both. Examples are
+`AB:foo_bar`, which becomes `AB_#foo_bar`; `created_by`, which is
+`oboInOwl:created_by`; and a tag that a frame may have once but has twice, which
+gives two annotations. ROBOT has no axiom of its own for a cardinality on a
+transitive relation, and neither has this reader: such an axiom is outside OWL 2
+DL, and the specification would replace it.
+
+This is different, tested with ROBOT 1.9.11:
+
+| Where | ROBOT | This reader |
+| --- | --- | --- |
+| `intersection_of` or `union_of` of the same term in two frames | one definition of all operands | an error at the second frame |
+| Only one `intersection_of` or `union_of` in a frame | equivalent to that one class | an error |
+| `[Instance]` frames | logs an error and leaves out the rest of the document | the assertions of the specification |
+| A character outside ASCII in an ID | `?`, encoded as `%3F` | its UTF-8 bytes, encoded |
+| A `relationship` in the frame of an annotation property | the name of the relation as a text | the annotation that it is |
+| Annotations of a definition, if the header has a `logical-definition-view-relation` | left out | kept |
+| An ID without a prefix, in a document without `ontology` | belongs to `obo:TEMP` | an error |
+| `idspace` clauses, if the header has some other clauses too | sometimes left out, so `terms:title` becomes `obo:terms_title` | always used |
+| A name that is both a qualifier and an undeclared property of `property_value` | the IRI of whichever use ROBOT reads first | the property, everywhere |
+| An unknown datatype in a `property_value` | an error | a literal of that datatype |
+
+For 20 published ontologies (GO, HP, MONDO, Uberon, CL and others; 3.6 million
+axioms) the axioms and annotations are the same in both, but for the classes
+that are only mentioned, and three properties in ZFA where ROBOT leaves out an
+`idspace`. In these and ChEBI, 504,000 terms together, no term has two frames,
+and no definition has a single operand. Reading ChEBI takes 5 MB of memory.
+
+## Where the grammar and the files in use differ
+
+The specification leaves some things open, and published files use forms that
+its grammar does not have. The reader does the following.
+
+| Input | What is read |
+| --- | --- |
+| A comma in a list of cross-references without a space after it | part of the reference, as in the OWL API |
+| A space in a cross-reference | part of the reference |
+| A qualifier value without quotes, `{a=b}` | the value `b` |
+| Any character after a backslash other than `n`, `t`, `W` and a line end | the character itself |
+| A backslash at the end of a line | the clause goes on at the next line |
+| A synonym without a scope | a related synonym |
+| Two IDs of the same name in frames of different kinds | two entities with one IRI |
+| A quoted text without its closing quote | an error |
+
+`ClauseReader` gives the frames and clauses alone, without their meaning.

@@ -1,0 +1,26 @@
+format-version: 1.4
+ontology: test
+
+[Term]
+id: AB:0000001
+name: one
+relationship: part_of AB:0000002 {cardinality="2"}
+relationship: other_rel AB:0000002 {cardinality="2"}
+relationship: other_rel AB:0000003 {minCardinality="1", maxCardinality="3"}
+relationship: other_rel AB:0000003 {all_only="true"}
+relationship: other_rel AB:0000004 {all_some="true", all_only="true"}
+relationship: other_rel AB:0000005 {cardinality="0"}
+is_a: AB:0000006 {gci_relation="part_of", gci_filler="AB:0000007"}
+
+[Typedef]
+id: part_of
+name: part of
+is_transitive: true
+
+[Typedef]
+id: other_rel
+name: other
+holds_over_chain: part_of part_of
+equivalent_to_chain: part_of other_rel
+transitive_over: part_of
+is_class_level: true

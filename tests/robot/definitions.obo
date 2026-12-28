@@ -1,0 +1,17 @@
+format-version: 1.4
+ontology: test
+data-version: releases/2026-12-28
+logical-definition-view-relation: has_part
+
+[Term]
+id: A:1
+name: one
+name: another one
+union_of: A:2
+union_of: A:3
+
+[Term]
+id: A:4
+intersection_of: A:2
+intersection_of: part_of A:3 {all_only="true"}
+intersection_of: part_of A:5

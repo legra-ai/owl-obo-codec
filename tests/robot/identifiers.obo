@@ -1,0 +1,72 @@
+format-version: 1.4
+ontology: test
+idspace: MYNS http://example.org/my# "mine"
+synonymtypedef: ABBR "abbreviation" EXACT
+subsetdef: slim_x "a slim"
+date: 27:12:2026 10:00
+saved-by: someone
+default-namespace: testns
+remark: a remark
+unknown-tag: some value
+
+[Term]
+id: AB:0000001
+name: one
+created_by: me
+creation_date: 2026-12-27T10:00:00Z
+subset: slim_x
+synonym: "uno" EXACT ABBR [X:1 "why", Y:2]
+def: "A one." [PMID:1]
+xref: Z:9 "desc"
+comment: hi
+alt_id: AB:0000009
+namespace: other
+
+[Term]
+id: AB:foo_bar
+name: underscore
+
+[Term]
+id: AB:foo
+name: letters
+
+[Term]
+id: A_B:1
+name: prefix with underscore
+
+[Term]
+id: noprefix
+name: no prefix
+
+[Term]
+id: MYNS:12
+name: own space
+
+[Term]
+id: http://example.org/full#x
+name: full address
+
+[Term]
+id: AB:0000002
+is_a: AB:0000001 {source="S:1"}
+relationship: part_of AB:foo
+relationship: rel_x AB:foo
+relationship: undeclared_rel AB:foo
+property_value: seeAlso "text" xsd:string
+property_value: rel_x AB:foo
+is_obsolete: true
+replaced_by: AB:foo
+consider: AB:0000001
+
+[Typedef]
+id: part_of
+name: part of
+xref: OTHER:1
+xref: BFO:0000050
+xref: RO:0000099
+is_transitive: true
+
+[Typedef]
+id: rel_x
+name: rel x
+is_metadata_tag: true

@@ -1,0 +1,23 @@
+format-version: 1.4
+ontology: test
+treat-xrefs-as-equivalent: EQ
+treat-xrefs-as-is_a: SUP
+treat-xrefs-as-has-subclass: SUB
+treat-xrefs-as-genus-differentia: GD part_of AB:0000009
+treat-xrefs-as-reverse-genus-differentia: RGD part_of AB:0000009
+treat-xrefs-as-relationship: REL part_of
+
+[Term]
+id: AB:0000001
+name: one
+xref: EQ:1
+xref: SUP:1
+xref: SUB:1
+xref: GD:1
+xref: RGD:1
+xref: REL:1
+
+[Typedef]
+id: part_of
+name: part of
+xref: BFO:0000050

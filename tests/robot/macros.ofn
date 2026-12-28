@@ -1,0 +1,105 @@
+Prefix(:=<http://purl.obolibrary.org/obo/test.owl#>)
+Prefix(owl:=<http://www.w3.org/2002/07/owl#>)
+Prefix(rdf:=<http://www.w3.org/1999/02/22-rdf-syntax-ns#>)
+Prefix(xml:=<http://www.w3.org/XML/1998/namespace>)
+Prefix(xsd:=<http://www.w3.org/2001/XMLSchema#>)
+Prefix(rdfs:=<http://www.w3.org/2000/01/rdf-schema#>)
+
+
+Ontology(<http://purl.obolibrary.org/obo/test.owl>
+Annotation(<http://www.geneontology.org/formats/oboInOwl#hasOBOFormatVersion> "1.4")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-equivalent> "EQ")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-genus-differentia> "GD part_of AB:0000009")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-has-subclass> "SUB")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-is_a> "SUP")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-relationship> "REL part_of")
+Annotation(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-reverse-genus-differentia> "RGD part_of AB:0000009")
+
+Declaration(Class(<http://purl.obolibrary.org/obo/AB_0000001>))
+Declaration(ObjectProperty(<http://purl.obolibrary.org/obo/BFO_0000050>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#hasDbXref>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#hasOBOFormatVersion>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#id>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#shorthand>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-equivalent>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-genus-differentia>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-has-subclass>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-is_a>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-relationship>))
+Declaration(AnnotationProperty(<http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-reverse-genus-differentia>))
+Declaration(AnnotationProperty(rdfs:label))
+############################
+#   Annotation Properties
+############################
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#hasDbXref> (database_cross_reference)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#hasDbXref> "database_cross_reference")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#hasOBOFormatVersion> (has_obo_format_version)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#hasOBOFormatVersion> "has_obo_format_version")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#id> (id)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#id> "id")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#shorthand> (shorthand)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#shorthand> "shorthand")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-equivalent> (treat-xrefs-as-equivalent)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-equivalent> "treat-xrefs-as-equivalent")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-genus-differentia> (treat-xrefs-as-genus-differentia)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-genus-differentia> "treat-xrefs-as-genus-differentia")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-has-subclass> (treat-xrefs-as-has-subclass)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-has-subclass> "treat-xrefs-as-has-subclass")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-is_a> (treat-xrefs-as-is_a)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-is_a> "treat-xrefs-as-is_a")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-relationship> (treat-xrefs-as-relationship)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-relationship> "treat-xrefs-as-relationship")
+
+# Annotation Property: <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-reverse-genus-differentia> (treat-xrefs-as-reverse-genus-differentia)
+
+AnnotationAssertion(rdfs:label <http://www.geneontology.org/formats/oboInOwl#treat-xrefs-as-reverse-genus-differentia> "treat-xrefs-as-reverse-genus-differentia")
+
+
+############################
+#   Object Properties
+############################
+
+# Object Property: <http://purl.obolibrary.org/obo/BFO_0000050> (part of)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/BFO_0000050> "BFO:0000050")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/BFO_0000050> "part_of")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#shorthand> <http://purl.obolibrary.org/obo/BFO_0000050> "part_of")
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/BFO_0000050> "part of")
+
+
+
+############################
+#   Classes
+############################
+
+# Class: <http://purl.obolibrary.org/obo/AB_0000001> (one)
+
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/AB_0000001> "EQ:1")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/AB_0000001> "GD:1")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/AB_0000001> "REL:1")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/AB_0000001> "RGD:1")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/AB_0000001> "SUB:1")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#hasDbXref> <http://purl.obolibrary.org/obo/AB_0000001> "SUP:1")
+AnnotationAssertion(<http://www.geneontology.org/formats/oboInOwl#id> <http://purl.obolibrary.org/obo/AB_0000001> "AB:0000001")
+AnnotationAssertion(rdfs:label <http://purl.obolibrary.org/obo/AB_0000001> "one")
+
+
+)

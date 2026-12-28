@@ -29,7 +29,7 @@ const DOCUMENTS: [&str; 8] = [
 ];
 
 /// What is put into a document: all that has a meaning in the syntax.
-const PARTS: [&[u8]; 26] = [
+const PARTS: [&[u8]; 27] = [
     b"\"",
     b"\\",
     b"{",
@@ -48,6 +48,7 @@ const PARTS: [&[u8]; 26] = [
     b"\xff",
     b"\xc3",
     b"\0",
+    "\u{FEFF}".as_bytes(),
     "é".as_bytes(),
     b"[Term]\n",
     b"id: ",

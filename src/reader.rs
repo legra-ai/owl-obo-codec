@@ -154,6 +154,9 @@ impl<R: AsyncRead + Unpin + Send> ClauseReader<R> {
         let mut scan = Scan::new(text);
         scan.skip_spaces();
         let first = scan.at();
+        if text[first..].starts_with('\u{FEFF}') {
+            return Err(fail(first, SyntaxError::ByteOrderMark));
+        }
         if scan.take('[') {
             let name = scan.raw_until(|rest| rest.starts_with(']'));
             if !scan.take(']') {

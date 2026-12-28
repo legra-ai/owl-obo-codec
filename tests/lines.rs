@@ -81,6 +81,25 @@ async fn a_byte_order_mark_is_skipped() {
     assert_eq!(same_in_all_pieces("\u{FEFF}a: é中").await, ["3 a=é中"]);
 }
 
+/// Elsewhere it would become part of a tag, which then means something else.
+#[tokio::test]
+async fn another_byte_order_mark_is_an_error_at_its_place() {
+    for (document, at) in [
+        ("\u{FEFF}\u{FEFF}a: 1", 3),
+        ("\n\u{FEFF}a: 1", 1),
+        ("! first\n  \u{FEFF}a: 1", 10),
+        ("\n\u{FEFF}[Term]\nid: A:1", 1),
+    ] {
+        for piece in [1, 2, 3, 7, usize::MAX] {
+            let mut reader = reader(document.as_bytes(), piece);
+            let error = syntax(reader.next().await);
+            assert_eq!(error, (SyntaxError::ByteOrderMark, at), "{document:?}");
+        }
+    }
+    let inside = "a: \u{FEFF}1\n! \u{FEFF}";
+    assert_eq!(same_in_all_pieces(inside).await, ["0 a=\u{FEFF}1"]);
+}
+
 #[tokio::test]
 async fn an_empty_document_has_nothing() {
     for document in ["", "\n\n", "! only this", "\u{FEFF}\n"] {

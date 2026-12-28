@@ -138,10 +138,10 @@ generated ontology of 40,000 terms and 21 MB, the median of five runs:
 
 | Reader | Threads | Time |
 | --- | ---: | ---: |
-| this reader, axioms | 1 | 0.59 s |
-| fastobo and fastobo-owl, axioms | 4 | 1.90 s |
-| fastobo, frames one at a time, no axioms | 1 | 2.07 s |
-| fastobo, whole document, no axioms | 4 | 1.11 s |
+| this reader, axioms | 1 | 0.40 s |
+| fastobo and fastobo-owl, axioms | 4 | 1.30 s |
+| fastobo, frames one at a time, no axioms | 1 | 1.28 s |
+| fastobo, whole document, no axioms | 4 | 0.68 s |
 
 The two do not give the same axioms: for GO, this reader gives 608,458 and
 fastobo-owl 593,845. This reader gives exactly those that ROBOT 1.9.11 gives.

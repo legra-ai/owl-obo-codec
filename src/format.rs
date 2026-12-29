@@ -32,6 +32,8 @@ use {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct OboFormat;
 
+// `summarize` is the full read of the trait, not `OboReader::summary`: that does
+// not count what has no axiom, and `DocumentSummary::passed_over` promises it.
 impl OntologyFormat for OboFormat {
     type Items<S, D>
         = EventItems<Pulled<'static, DocumentEvent>>

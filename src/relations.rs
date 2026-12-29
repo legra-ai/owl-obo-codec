@@ -1,21 +1,31 @@
 use {
     crate::{
-        error::ReadError,
-        item::Clause,
+        error::{MeaningError, ReadError},
+        item::{Clause, FrameKind},
         limits::{Budget, Exceeded},
         value::Xref,
     },
+    owl_structural_model::EntityKind,
     std::collections::{HashMap, HashSet},
 };
 
 /// What a relation is in OWL.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum RelationRole {
     /// An object property.
     #[default]
     ObjectProperty,
     /// An annotation property: the relation has `is_metadata_tag: true`.
     AnnotationProperty,
+}
+
+impl RelationRole {
+    pub(crate) fn entity_kind(self) -> EntityKind {
+        match self {
+            Self::ObjectProperty => EntityKind::ObjectProperty,
+            Self::AnnotationProperty => EntityKind::AnnotationProperty,
+        }
+    }
 }
 
 /// Whether a relationship is about all members of a class, or about the class
@@ -104,6 +114,13 @@ impl Relations {
             .unwrap_or(id)
     }
 
+    /// Whether an ID is short for another.
+    pub(crate) fn has_shorthand(&self) -> bool {
+        self.declared
+            .values()
+            .any(|relation| relation.stands_for.is_some())
+    }
+
     /// Whether the name is one of a property of this document, and not only a
     /// word in a qualifier.
     pub(crate) fn is_property(&self, name: &str) -> bool {
@@ -166,5 +183,62 @@ impl Relations {
         budget: &mut Budget,
     ) -> Result<(), Exceeded> {
         self.change(id, budget, |relation| relation.refer(id, xref))
+    }
+}
+
+/// Finds what the frames of a document say of its relations.
+#[derive(Debug, Default)]
+pub(crate) struct RelationScan {
+    /// Whether the current frame is one of a relation.
+    is_relation: bool,
+    /// Its ID, after the first clause.
+    current: Option<String>,
+}
+
+impl RelationScan {
+    pub(crate) fn frame(&mut self, kind: FrameKind<'_>) {
+        self.is_relation = kind == FrameKind::Typedef;
+        self.current = None;
+    }
+
+    /// Whether [`Self::clause`] has to see the clause.
+    pub(crate) fn needs(&self, clause: &Clause<'_>) -> bool {
+        self.is_relation || clause.tag().as_str() == "property_value"
+    }
+
+    pub(crate) fn clause(
+        &mut self,
+        clause: Clause<'_>,
+        relations: &mut Relations,
+        budget: &mut Budget,
+    ) -> Result<(), ReadError> {
+        let tag = clause.tag();
+        if tag.as_str() == "property_value" {
+            return relations.use_property(clause, budget);
+        }
+        let at = clause.position();
+        let mut value = clause.into_value();
+        let Some(id) = &self.current else {
+            if tag.as_str() != "id" {
+                return Err(ReadError::meaning(at, MeaningError::NoId));
+            }
+            let id = value.identifier()?.into_owned();
+            relations
+                .open(&id, budget)
+                .map_err(|exceeded| ReadError::limit(at, exceeded))?;
+            self.current = Some(id);
+            return Ok(());
+        };
+        match tag.as_str() {
+            "xref" => relations.refer(id, &value.xref()?, budget),
+            "is_metadata_tag" if value.boolean()? => relations.change(id, budget, |relation| {
+                relation.role = RelationRole::AnnotationProperty;
+            }),
+            "is_class_level" if value.boolean()? => relations.change(id, budget, |relation| {
+                relation.level = RelationLevel::Class;
+            }),
+            _ => Ok(()),
+        }
+        .map_err(|exceeded| ReadError::limit(at, exceeded))
     }
 }

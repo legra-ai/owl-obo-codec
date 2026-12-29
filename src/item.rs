@@ -61,7 +61,7 @@ impl<'a> Tag<'a> {
 }
 
 /// A tag and its value, which is read by the kind of the tag.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Clause<'a> {
     pub(crate) tag: Tag<'a>,
     pub(crate) position: DocumentPosition,

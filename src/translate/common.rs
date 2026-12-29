@@ -17,7 +17,7 @@ use {
 };
 
 /// Tags whose value is `true` or `false`.
-const FLAGS: [&str; 14] = [
+pub(crate) const FLAGS: [&str; 14] = [
     "is_anonymous",
     "is_obsolete",
     "builtin",

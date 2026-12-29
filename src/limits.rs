@@ -40,8 +40,11 @@ pub enum Held {
     Operands,
     /// [`Limits::remembered_bytes`].
     Remembered,
-    /// The limit given to the first pass.
+    /// The limit given to
+    /// [`OboReader::declared_relations`](crate::OboReader::declared_relations).
     Relations,
+    /// The limit given to [`OboReader::summary`](crate::OboReader::summary).
+    Summary,
 }
 
 impl std::fmt::Display for Held {
@@ -54,6 +57,7 @@ impl std::fmt::Display for Held {
                  imported relations (Limits::remembered_bytes), takes"
             }
             Self::Relations => "the declared relations take",
+            Self::Summary => "the summary of the document takes",
         })
     }
 }

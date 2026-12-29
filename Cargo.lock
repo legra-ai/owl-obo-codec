@@ -516,7 +516,7 @@ dependencies = [
 
 [[package]]
 name = "owl-obo-codec"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "fastobo",
  "fastobo-owl",

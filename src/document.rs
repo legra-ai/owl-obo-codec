@@ -299,6 +299,14 @@ impl<R: AsyncRead + Unpin + Send> OboReader<R> {
         self.event_at
     }
 
+    /// Whether an import can still come: only the header has them, and the
+    /// events that it gave are not all told yet.
+    #[cfg(feature = "format")]
+    pub(crate) fn may_import(&self) -> bool {
+        matches!(self.stage, Stage::Header(_) | Stage::OwlAxioms(..))
+            || self.translator.has_events()
+    }
+
     /// How many [`OboEvent::Untranslated`] there were until now.
     #[must_use]
     pub fn untranslated_count(&self) -> u64 {

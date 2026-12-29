@@ -69,6 +69,28 @@ its checksum in both passes.
 What a relation is, only its `[Typedef]` or your `Relations` say. A declaration
 in `owl-axioms` does not change it, as in ROBOT.
 
+## As a format for any program
+
+A loader or a validator that takes any `OntologyFormat` of
+`owl-structural-model` needs no codec of its own. With the feature `format`,
+`OboFormat` is that format for OBO:
+
+```toml
+owl-obo-codec = { version = "0.0", features = ["format"] }
+```
+
+It gives the header with every import first, and then the annotations and
+axioms as a stream with back-pressure. It reads the document twice. An error has
+its line. A document that is too large is an error of the kind `Limit`, and a
+source that fails one of the kind `Source`.
+
+- What OWL 2 has no axiom for is counted: ask `OntologyFormat::passed_over`
+  after the last item.
+- A clause that needs a relation which only an imported document declares is an
+  error of the kind `Refused` that names the relation. The format has no way yet
+  to ask for it, and that also holds for its `summarize`, which reads the axioms.
+  Use `OboReader::with_relation_context` for such a document.
+
 ## What has no axiom
 
 `OboEvent::Untranslated` tells of everything that was read and has no axiom, and

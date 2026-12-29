@@ -74,10 +74,11 @@ impl<R: AsyncRead + Unpin + Send> OboReader<R> {
     /// Ask `context` for the relations that an imported document declares.
     ///
     /// Without it, a relation that this document does not declare is
-    /// [`MeaningError::ImportedRelation`] if the document has imports, unless
-    /// it was added with [`Relations::declare`]. The IRI of a relation can
-    /// depend on the document that declares it, and what a relationship means
-    /// depends on the relation, so the reader does not guess.
+    /// [`MeaningError::ImportedRelation`](crate::MeaningError::ImportedRelation)
+    /// if the document has imports, unless it was added with
+    /// [`Relations::declare`]. The IRI of a relation can depend on the document
+    /// that declares it, and what a relationship means depends on the relation,
+    /// so the reader does not guess.
     ///
     /// `context` is asked for a relation once, before the first clause that
     /// needs to know more of it than its ID says: for an ID with a prefix, that

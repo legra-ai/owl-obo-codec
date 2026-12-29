@@ -522,6 +522,7 @@ dependencies = [
  "fastobo-owl",
  "horned-owl",
  "iri-rfc3987",
+ "memchr",
  "owl-functional-codec",
  "owl-structural-model",
  "rdf-structural-model",

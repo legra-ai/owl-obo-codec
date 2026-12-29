@@ -88,7 +88,7 @@ impl<R: AsyncRead + Unpin + Send> ClauseReader<R> {
             if read.is_empty() {
                 return Ok(!self.line.is_empty());
             }
-            let end = read.iter().position(|&byte| Self::ends_line(byte));
+            let end = memchr::memchr3(b'\n', b'\r', b'\x0C', read);
             // CR LF is one line end, also if a read ends between the two.
             let (piece, ended) = match end {
                 _ if self.after_return => (usize::from(read[0] == b'\n'), true),
@@ -108,10 +108,6 @@ impl<R: AsyncRead + Unpin + Send> ClauseReader<R> {
                 return Ok(true);
             }
         }
-    }
-
-    fn ends_line(byte: u8) -> bool {
-        matches!(byte, b'\n' | b'\r' | b'\x0C')
     }
 
     /// The line without its end.

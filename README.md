@@ -69,6 +69,23 @@ its checksum in both passes.
 What a relation is, only its `[Typedef]` or your `Relations` say. A declaration
 in `owl-axioms` does not change it, as in ROBOT.
 
+## What a document declares
+
+`OboReader::summary` reads a document once, and tells its name, its version, its
+imports, its relations, and every class, property and individual that it
+declares. An ontology pool can answer from that without the axioms. It is also a
+`RelationContext`, so it can explain the relations to a document that imports
+this one. If you go on to read the document itself, give its `relations()` to
+`OboReader::new`.
+
+- Some declarations depend on a relation that only an import explains. These are
+  not among the entities; `unexplained_relations` names those relations.
+- The pass makes no axioms of the frames. It therefore finds fewer errors than a
+  full read, and does not tell what OWL 2 has no axiom for.
+
+If you need only the relations, `OboReader::declared_relations` takes less work
+and memory.
+
 ## As a format for any program
 
 A loader or a validator that takes any `OntologyFormat` of

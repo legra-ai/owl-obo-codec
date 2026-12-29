@@ -10,4 +10,10 @@ mod term;
 mod translator;
 mod typedef;
 
-pub(crate) use {frame::Frame, header::Header, translator::Translator};
+pub(crate) use {
+    common::FLAGS,
+    frame::Frame,
+    header::Header,
+    restriction::{GCI_FILLER, GCI_RELATION, is_logical, value_of},
+    translator::Translator,
+};

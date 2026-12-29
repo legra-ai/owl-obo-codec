@@ -15,15 +15,15 @@ const LEAST: &str = "minCardinality";
 const MOST: &str = "maxCardinality";
 const SOME: &str = "all_some";
 const ONLY: &str = "all_only";
-pub(super) const GCI_RELATION: &str = "gci_relation";
-pub(super) const GCI_FILLER: &str = "gci_filler";
+pub(crate) const GCI_RELATION: &str = "gci_relation";
+pub(crate) const GCI_FILLER: &str = "gci_filler";
 
 /// Whether a qualifier changes the axiom instead of annotating it.
-pub(super) fn is_logical(name: &str) -> bool {
+pub(crate) fn is_logical(name: &str) -> bool {
     [EXACT, LEAST, MOST, SOME, ONLY, GCI_RELATION, GCI_FILLER].contains(&name)
 }
 
-pub(super) fn value_of<'a>(qualifiers: &'a [Qualifier<'_>], name: &str) -> Option<&'a str> {
+pub(crate) fn value_of<'a>(qualifiers: &'a [Qualifier<'_>], name: &str) -> Option<&'a str> {
     qualifiers
         .iter()
         .find(|qualifier| qualifier.name == name)

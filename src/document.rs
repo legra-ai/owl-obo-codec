@@ -2,13 +2,13 @@ use {
     crate::{
         Limits,
         context::{Asking, Question, RelationContext},
-        error::{MeaningError, ReadError},
+        error::ReadError,
         event::OboEvent,
-        item::{FrameKind, Item},
+        item::Item,
         limits::{Budget, Held},
         owl_axioms::OwlAxioms,
         reader::ClauseReader,
-        relations::{Relation, RelationLevel, RelationRole, Relations},
+        relations::{RelationScan, Relations},
         translate::{Frame, Header, Translator},
     },
     iri_rfc3987::Iri,
@@ -158,52 +158,15 @@ impl<R: AsyncRead + Unpin + Send> OboReader<R> {
         let mut clauses = ClauseReader::new(source, limits.clause_bytes);
         let mut relations = Relations::new();
         let mut budget = Budget::new(Held::Relations, held_bytes);
-        // The relation of the current frame. A term has none.
-        let mut current = None;
-        let mut is_relation = false;
+        let mut scan = RelationScan::default();
         while let Some(item) = clauses.next().await? {
-            let clause = match item {
-                Item::Frame(frame) => {
-                    is_relation = frame.kind == FrameKind::Typedef;
-                    current = None;
-                    continue;
+            match item {
+                Item::Frame(frame) => scan.frame(frame.kind),
+                Item::Clause(clause) if scan.needs(&clause) => {
+                    scan.clause(clause, &mut relations, &mut budget)?;
                 }
-                Item::Clause(clause) if clause.tag().as_str() == "property_value" => {
-                    relations.use_property(clause, &mut budget)?;
-                    continue;
-                }
-                Item::Clause(clause) if is_relation => clause,
-                Item::Clause(_) => continue,
-            };
-            let at = clause.position();
-            let tag = clause.tag();
-            let mut value = clause.into_value();
-            let Some(id) = &current else {
-                if tag.as_str() != "id" {
-                    return Err(ReadError::meaning(at, MeaningError::NoId));
-                }
-                let id = value.identifier()?.into_owned();
-                relations
-                    .open(&id, &mut budget)
-                    .map_err(|exceeded| ReadError::limit(at, exceeded))?;
-                current = Some(id);
-                continue;
-            };
-            match tag.as_str() {
-                "xref" => relations.refer(id, &value.xref()?, &mut budget),
-                "is_metadata_tag" if value.boolean()? => {
-                    relations.change(id, &mut budget, |relation: &mut Relation| {
-                        relation.role = RelationRole::AnnotationProperty;
-                    })
-                }
-                "is_class_level" if value.boolean()? => {
-                    relations.change(id, &mut budget, |relation: &mut Relation| {
-                        relation.level = RelationLevel::Class;
-                    })
-                }
-                _ => Ok(()),
+                Item::Clause(_) => {}
             }
-            .map_err(|exceeded| ReadError::limit(at, exceeded))?;
         }
         Ok(relations)
     }

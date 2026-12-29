@@ -71,7 +71,7 @@ impl Header {
             .collect()
     }
 
-    pub(super) fn has_import(&self) -> bool {
+    pub(crate) fn has_import(&self) -> bool {
         self.first("import").is_some()
     }
 
@@ -80,6 +80,13 @@ impl Header {
             .iter()
             .filter(|clause| clause.tag == "property_value")
             .map(|clause| (clause.at, clause.value()))
+    }
+
+    /// The tag, the place and the value of each clause.
+    pub(crate) fn clauses(&self) -> impl Iterator<Item = (&str, DocumentPosition, Value<'_>)> {
+        self.clauses
+            .iter()
+            .map(|clause| (clause.tag.as_str(), clause.at, clause.value()))
     }
 
     /// The clause that counts, for each thing that only one clause can say.
@@ -200,7 +207,7 @@ impl Translator {
         Ok(id)
     }
 
-    fn ontology_id(
+    pub(crate) fn ontology_id(
         header: &Header,
         ontology: Option<Iri<String>>,
     ) -> Result<OntologyId, ReadError> {

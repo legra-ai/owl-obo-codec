@@ -1,5 +1,8 @@
 use {
-    crate::limits::{Exceeded, Held},
+    crate::{
+        context::RelationLookupError,
+        limits::{Exceeded, Held},
+    },
     rdf_structural_model::DocumentPosition,
     std::io,
 };
@@ -52,9 +55,31 @@ pub enum ReadError {
         /// What is wrong in the text.
         error: Box<owl_functional_codec::ReadError>,
     },
+    /// The context of
+    /// [`OboReader::with_relation_context`](crate::OboReader::with_relation_context)
+    /// did not answer.
+    #[error("{position}: {error}")]
+    RelationLookup {
+        /// The clause that needs the relation.
+        position: DocumentPosition,
+        /// The relation, and why there is no answer. In a box, so that the
+        /// other results of the reader do not cost more because of it.
+        error: Box<FailedLookup>,
+    },
     /// An earlier call failed.
     #[error("the reader stopped after an error")]
     Stopped,
+}
+
+/// A question that a [`RelationContext`](crate::RelationContext) did not
+/// answer.
+#[derive(Debug, thiserror::Error)]
+#[error("the relation {id:?}: {error}")]
+pub struct FailedLookup {
+    /// The ID in the document.
+    pub id: String,
+    /// The error of the context.
+    pub error: RelationLookupError,
 }
 
 /// What the grammar expects at the place of an error.
@@ -123,8 +148,17 @@ pub enum MeaningError {
     /// A frame does not start with its ID.
     #[error("expected the id of the frame")]
     NoId,
-    /// The meaning of a relation is in another document.
-    #[error("the relation {id:?} is not declared here, and the document has imports")]
+    /// The meaning of a relation is in an imported document, and nothing says
+    /// what it is.
+    ///
+    /// Add the relation with [`Relations::declare`](crate::Relations::declare),
+    /// give a context with
+    /// [`OboReader::with_relation_context`](crate::OboReader::with_relation_context),
+    /// or read the imported documents first and add their relations.
+    #[error(
+        "the relation {id:?} is not declared here, and the document has imports: \
+         add the relation, give a context that knows it, or read the imports first"
+    )]
     ImportedRelation {
         /// The ID in the document.
         id: String,
@@ -158,6 +192,7 @@ impl ReadError {
             | Self::ClauseLimit { position, .. }
             | Self::Limit { position, .. }
             | Self::Meaning { position, .. }
+            | Self::RelationLookup { position, .. }
             | Self::OwlAxioms { position, .. } => Some(*position),
         }
     }

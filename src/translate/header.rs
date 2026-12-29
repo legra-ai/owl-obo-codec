@@ -71,6 +71,17 @@ impl Header {
             .collect()
     }
 
+    pub(super) fn has_import(&self) -> bool {
+        self.first("import").is_some()
+    }
+
+    pub(super) fn property_values(&self) -> impl Iterator<Item = (DocumentPosition, Value<'_>)> {
+        self.clauses
+            .iter()
+            .filter(|clause| clause.tag == "property_value")
+            .map(|clause| (clause.at, clause.value()))
+    }
+
     /// The clause that counts, for each thing that only one clause can say.
     fn counting(&self) -> Result<Counting<'_>, ReadError> {
         let mut counting = HashMap::new();
@@ -166,7 +177,7 @@ impl Translator {
         self.at = DocumentPosition::START;
         let id = Self::ontology_id(header, ontology)?;
         self.emit(OboEvent::Ontology(id.clone()));
-        if header.first("import").is_some() {
+        if header.has_import() {
             self.has_import();
         }
         self.namespace = header

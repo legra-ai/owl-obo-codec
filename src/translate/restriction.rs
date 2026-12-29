@@ -15,15 +15,15 @@ const LEAST: &str = "minCardinality";
 const MOST: &str = "maxCardinality";
 const SOME: &str = "all_some";
 const ONLY: &str = "all_only";
-const GCI_RELATION: &str = "gci_relation";
-const GCI_FILLER: &str = "gci_filler";
+pub(super) const GCI_RELATION: &str = "gci_relation";
+pub(super) const GCI_FILLER: &str = "gci_filler";
 
 /// Whether a qualifier changes the axiom instead of annotating it.
 pub(super) fn is_logical(name: &str) -> bool {
     [EXACT, LEAST, MOST, SOME, ONLY, GCI_RELATION, GCI_FILLER].contains(&name)
 }
 
-fn value_of<'a>(qualifiers: &'a [Qualifier<'_>], name: &str) -> Option<&'a str> {
+pub(super) fn value_of<'a>(qualifiers: &'a [Qualifier<'_>], name: &str) -> Option<&'a str> {
     qualifiers
         .iter()
         .find(|qualifier| qualifier.name == name)
@@ -146,7 +146,7 @@ impl Translator {
                     only
                 }
             }
-            (None, None, None) if self.level(relation) == RelationLevel::Class => {
+            (None, None, None) if self.level(relation)? == RelationLevel::Class => {
                 ClassExpression::object_has_value(property, Individual::named(self.iri(class)?))
             }
             (None, None, None) => ClassExpression::object_some_values_from(property, filler),
@@ -166,12 +166,5 @@ impl Translator {
             return Ok(class);
         };
         Ok(both(class, self.restriction(relation, filler, &[])?))
-    }
-
-    /// What a relationship with the relation is about.
-    pub(super) fn level(&self, relation: &str) -> RelationLevel {
-        self.relations
-            .get(relation)
-            .map_or_else(RelationLevel::default, |relation| relation.level)
     }
 }

@@ -2,11 +2,12 @@ use {
     super::{frame, restriction, restriction::Logic},
     crate::{
         Limits,
+        context::ImportedRelation,
         error::{MeaningError, ReadError},
         event::{OboEvent, Untranslated},
         ids::Ids,
         limits::{Budget, Held},
-        relations::{RelationRole, Relations},
+        relations::{RelationLevel, RelationRole, Relations},
         value::{Qualifier, Value},
         vocabulary::{OBO_IN_OWL, Term, XSD},
     },
@@ -16,7 +17,7 @@ use {
         Entity, EntityKind, ObjectPropertyExpression, OwlLiteral,
     },
     rdf_structural_model::DocumentPosition,
-    std::collections::{HashSet, VecDeque},
+    std::collections::{HashMap, HashSet, VecDeque},
 };
 
 /// Whether a relation that is not declared can be one of another document.
@@ -32,7 +33,12 @@ pub(super) enum Imports {
 pub(crate) struct Translator {
     pub(super) ids: Ids,
     pub(super) relations: Relations,
+    /// What a context said of relations that are not in `relations`.
+    // bounded: `remembered`.
+    pub(super) imported: HashMap<String, Option<ImportedRelation>>,
     pub(super) imports: Imports,
+    /// A context was asked for the properties without a frame.
+    pub(super) asked_for_properties: bool,
     /// `logical-definition-view-relation`.
     pub(super) view: Option<String>,
     /// The events of the last clause.
@@ -59,7 +65,9 @@ impl Translator {
         Self {
             ids: Ids::default(),
             relations,
+            imported: HashMap::new(),
             imports: Imports::None,
+            asked_for_properties: false,
             view: None,
             events: VecDeque::new(),
             at: DocumentPosition::START,
@@ -107,23 +115,51 @@ impl Translator {
         Ok(ClassExpression::named(self.iri(id)?))
     }
 
+    /// What a relation is that has no frame here.
+    fn imported(&self, id: &str) -> Result<&ImportedRelation, ReadError> {
+        self.imported
+            .get(id)
+            .and_then(Option::as_ref)
+            .ok_or_else(|| {
+                ReadError::meaning(
+                    self.at,
+                    MeaningError::ImportedRelation { id: id.to_owned() },
+                )
+            })
+    }
+
     /// Whether the relation makes annotations.
     pub(super) fn role(&self, id: &str) -> Result<RelationRole, ReadError> {
         match self.relations.get(id) {
             Some(relation) => Ok(relation.role),
-            None if self.imports == Imports::None => Ok(RelationRole::ObjectProperty),
-            None => Err(ReadError::meaning(
-                self.at,
-                MeaningError::ImportedRelation { id: id.to_owned() },
-            )),
+            None if self.imports == Imports::None => Ok(RelationRole::default()),
+            None => Ok(self.imported(id)?.role()),
         }
+    }
+
+    /// What a relationship with the relation is about.
+    pub(super) fn level(&self, id: &str) -> Result<RelationLevel, ReadError> {
+        match self.relations.get(id) {
+            Some(relation) => Ok(relation.level),
+            None if self.imports == Imports::None => Ok(RelationLevel::default()),
+            None => Ok(self.imported(id)?.level()),
+        }
+    }
+
+    /// The IRI of a relation. That of an ID without a prefix can depend on its
+    /// frame, and so on an imported document.
+    pub(super) fn relation_iri(&self, id: &str) -> Result<Iri<String>, ReadError> {
+        if self.imports == Imports::None || id.contains(':') || self.relations.get(id).is_some() {
+            return self.iri(id);
+        }
+        Ok(self.imported(id)?.iri().clone())
     }
 
     pub(super) fn object_property(
         &mut self,
         id: &str,
     ) -> Result<ObjectPropertyExpression, ReadError> {
-        let iri = self.iri(id)?;
+        let iri = self.relation_iri(id)?;
         self.declare(EntityKind::ObjectProperty, &iri)?;
         Ok(ObjectPropertyExpression::named(iri))
     }
@@ -141,7 +177,9 @@ impl Translator {
             Some(term) => term.iri(),
             None => {
                 if tag.contains(':') || self.relations.is_property(tag) {
-                    return self.annotation_property(tag);
+                    let iri = self.relation_iri(tag)?;
+                    self.declare(EntityKind::AnnotationProperty, &iri)?;
+                    return Ok(iri);
                 }
                 format!("{OBO_IN_OWL}{tag}")
             }

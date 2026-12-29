@@ -110,6 +110,14 @@ impl Relations {
         self.declared.contains_key(name) || self.used.contains(name)
     }
 
+    /// The names of [`Self::is_property`] that have no frame.
+    pub(crate) fn undeclared_properties(&self) -> impl Iterator<Item = &str> {
+        self.used
+            .iter()
+            .map(String::as_str)
+            .filter(|name| !self.declared.contains_key(*name))
+    }
+
     /// Remember the property of a `property_value` clause.
     pub(crate) fn use_property(
         &mut self,

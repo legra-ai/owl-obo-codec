@@ -40,7 +40,7 @@ impl Translator {
         };
         let qualifiers = self.rest(value)?;
         let logic = match target {
-            Some(_) => Logic::SubjectAndRestriction(self.level(&other)),
+            Some(_) => Logic::SubjectAndRestriction(self.level(&other)?),
             None => Logic::Subject,
         };
         let class = match target {

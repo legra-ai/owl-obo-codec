@@ -88,7 +88,7 @@ pub(super) enum Subject {
 #[derive(Debug)]
 pub(crate) struct Frame {
     kind: Kind,
-    subject: Subject,
+    pub(super) subject: Subject,
     // bounded: one for each operator.
     operands: Vec<Operands>,
     held: Budget,
@@ -234,7 +234,7 @@ impl Translator {
         };
         let qualifiers = self.rest(value)?;
         let logic = match &second {
-            Some(_) => Logic::Restriction(self.level(&first)),
+            Some(_) => Logic::Restriction(self.level(&first)?),
             None => Logic::None,
         };
         let class = match second {

@@ -178,7 +178,7 @@ impl Translator {
 
     /// A property with an ID, or with a value and its datatype.
     pub(super) fn property_value(&mut self, mut value: Value<'_>) -> Result<Stated, ReadError> {
-        let property = self.iri(&value.identifier()?)?;
+        let property = self.relation_iri(&value.identifier()?)?;
         if !Term::is_built_in(property.as_str()) {
             self.declare(EntityKind::AnnotationProperty, &property)?;
         }
@@ -220,7 +220,8 @@ impl Translator {
         target: &str,
         value: Value<'_>,
     ) -> Result<(), ReadError> {
-        let property = self.annotation_property(relation)?;
+        let property = self.relation_iri(relation)?;
+        self.declare(EntityKind::AnnotationProperty, &property)?;
         let target = AnnotationValue::Iri(self.iri(target)?);
         let axiom = Axiom::annotation_assertion(property, AnnotationSubject::Iri(subject), target);
         self.finish("relationship", value, axiom)

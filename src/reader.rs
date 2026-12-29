@@ -54,13 +54,24 @@ impl<R: AsyncRead + Unpin + Send> ClauseReader<R> {
     /// later call then fails too. An error in a *value* is given by the
     /// methods of [`Value`], and the reader goes on.
     pub async fn next(&mut self) -> Result<Option<Item<'_>>, ReadError> {
+        if !self.advance().await? {
+            return Ok(None);
+        }
+        let item = Self::item(&self.line, self.start);
+        self.stopped = item.is_err();
+        item.map(Some)
+    }
+
+    /// Go to the next line that is not empty or only a comment, for
+    /// [`Self::current`]. `false` at the end of the document.
+    pub(crate) async fn advance(&mut self) -> Result<bool, ReadError> {
         if self.stopped {
             return Err(ReadError::Stopped);
         }
         loop {
             match self.read_line().await {
                 Ok(true) => {}
-                Ok(false) => return Ok(None),
+                Ok(false) => return Ok(false),
                 Err(error) => {
                     self.stopped = true;
                     return Err(error);
@@ -68,12 +79,18 @@ impl<R: AsyncRead + Unpin + Send> ClauseReader<R> {
             }
             self.done = true;
             if !Self::is_silent(&self.line) {
-                break;
+                return Ok(true);
             }
         }
-        let item = Self::item(&self.line, self.start);
-        self.stopped = item.is_err();
-        item.map(Some)
+    }
+
+    /// The item that [`Self::advance`] went to, or `None` at the end of the
+    /// document.
+    pub(crate) fn current(&self) -> Result<Option<Item<'_>>, ReadError> {
+        if self.line.is_empty() {
+            return Ok(None);
+        }
+        Self::item(&self.line, self.start).map(Some)
     }
 
     /// Read one line, and those that a backslash at its end adds to it.

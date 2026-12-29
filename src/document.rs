@@ -1,6 +1,7 @@
 use {
     crate::{
         Limits,
+        context::{Asking, Question, RelationContext},
         error::{MeaningError, ReadError},
         event::OboEvent,
         item::{FrameKind, Item},
@@ -28,6 +29,8 @@ pub struct OboReader<R> {
     event_at: Option<DocumentPosition>,
     untranslated: u64,
     blank_scope: Option<Iri<String>>,
+    /// Set to ask for relations of imported documents.
+    asking: Option<Box<Asking>>,
 }
 
 #[derive(Debug)]
@@ -56,6 +59,7 @@ impl<R: AsyncRead + Unpin + Send> OboReader<R> {
             event_at: None,
             untranslated: 0,
             blank_scope: None,
+            asking: None,
         }
     }
 
@@ -67,13 +71,54 @@ impl<R: AsyncRead + Unpin + Send> OboReader<R> {
         self
     }
 
+    /// Ask `context` for the relations that an imported document declares.
+    ///
+    /// Without it, a relation that this document does not declare is
+    /// [`MeaningError::ImportedRelation`] if the document has imports, unless
+    /// it was added with [`Relations::declare`]. The IRI of a relation can
+    /// depend on the document that declares it, and what a relationship means
+    /// depends on the relation, so the reader does not guess.
+    ///
+    /// `context` is asked for a relation once, before the first clause that
+    /// needs to know more of it than its ID says: for an ID with a prefix, that
+    /// is what the relation is, or what a relationship with it is about. It is
+    /// not asked if the document has no imports, nor for a relation in the
+    /// [`Relations`] of [`Self::new`]. If it has none either, the error is the
+    /// same as without it. A failed lookup is [`ReadError::RelationLookup`].
+    /// The answers count in [`Limits::remembered_bytes`].
+    ///
+    /// ```
+    /// use owl_obo_codec::{
+    ///     Limits, OboEvent, OboReader, ReadError, RelationContext, Relations,
+    /// };
+    ///
+    /// /// `relations` is what `declared_relations` gave for this document.
+    /// async fn read(
+    ///     document: &[u8],
+    ///     limits: Limits,
+    ///     relations: Relations,
+    ///     imports: impl RelationContext + 'static,
+    /// ) -> Result<(), ReadError> {
+    ///     let mut reader =
+    ///         OboReader::new(document, limits, relations).with_relation_context(imports);
+    ///     while !matches!(reader.next_event().await?, OboEvent::End) {}
+    ///     Ok(())
+    /// }
+    /// ```
+    #[must_use]
+    pub fn with_relation_context(mut self, context: impl RelationContext + 'static) -> Self {
+        self.asking = Some(Box::new(Asking::new(context)));
+        self
+    }
+
     /// The first pass: only the relations that the document declares, in at
     /// most `held_bytes`.
     ///
     /// It checks the lines, the frames of relations and the names of the
     /// properties in `property_value` clauses, and nothing else. The second
     /// pass finds the other errors. If the document has imports, add the
-    /// relations of those with [`Relations::declare`].
+    /// relations of those with [`Relations::declare`], or let
+    /// [`Self::with_relation_context`] ask for them.
     ///
     /// ```
     /// use std::num::NonZeroUsize;
@@ -202,7 +247,11 @@ impl<R: AsyncRead + Unpin + Send> OboReader<R> {
                 }
                 Stage::Header(_) | Stage::Frame(_) | Stage::Stopped => {}
             }
-            let item = match self.clauses.next().await {
+            if let Err(error) = self.go_on().await {
+                self.stage = Stage::Stopped;
+                return Err(error);
+            }
+            let item = match self.clauses.current() {
                 Ok(item) => item,
                 Err(error) => {
                     self.stage = Stage::Stopped;
@@ -217,6 +266,23 @@ impl<R: AsyncRead + Unpin + Send> OboReader<R> {
                 return Err(error);
             }
         }
+    }
+
+    /// Go to the next item, and ask for the relations that it needs. If the
+    /// future is dropped, the rest is asked for the next time.
+    async fn go_on(&mut self) -> Result<(), ReadError> {
+        let Some(asking) = &mut self.asking else {
+            return self.clauses.advance().await.map(drop);
+        };
+        if !asking.is_waiting() {
+            self.clauses.advance().await?;
+            let item = self.clauses.current()?;
+            asking.plan(self.stage.questions(&mut self.translator, item.as_ref()));
+        }
+        while let Some((question, answer)) = asking.next().await? {
+            self.translator.learn(question, answer)?;
+        }
+        Ok(())
     }
 
     fn give(&mut self, at: DocumentPosition, event: OboEvent) -> OboEvent {
@@ -246,6 +312,17 @@ impl Stage {
             Self::OwlAxioms(_, next) => *next,
             other => other,
         };
+    }
+
+    /// The relations to ask for before [`Self::step`] takes `item`.
+    fn questions(&self, translator: &mut Translator, item: Option<&Item<'_>>) -> Vec<Question> {
+        match (self, item) {
+            (Self::Header(header), Some(Item::Frame(_)) | None) => {
+                translator.header_questions(header)
+            }
+            (Self::Frame(frame), Some(Item::Clause(clause))) => translator.questions(frame, clause),
+            _ => Vec::new(),
+        }
     }
 
     /// Take the next line. This does not wait, so a dropped future cannot

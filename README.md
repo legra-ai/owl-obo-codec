@@ -42,8 +42,23 @@ async fn read<R: AsyncRead + Unpin + Send>(
 ```
 
 A relation that the document does not declare is an object property. If the
-document has imports, it could be anything, so that is an error: add the
-relations of the imported documents with `Relations::declare`.
+document has imports, one of those can declare it, and only that document says
+what the relation is and which IRI its ID stands for. The reader does not guess,
+so a clause that needs to know this is the error `ImportedRelation`. There are
+three ways out:
+
+- let the reader ask with `OboReader::with_relation_context`. It takes any
+  `RelationContext`, such as an ontology pool or a store, waits for its answer,
+  and asks for each relation once. `ImportedRelation` says what an answer has to
+  hold, and where that stands in an OBO or OWL document;
+- add the relations yourself with `Relations::declare`;
+- read the imported documents first with `OboReader::declared_relations`, and add
+  what they declare.
+
+An ID with a prefix, such as `RO:0002202`, says its IRI itself. It is only asked
+for where the reader must also know whether the relation is an annotation
+property, or is about the class instead of its members: in a `relationship`, in a
+definition, and in a `gci_relation`.
 
 `first` and `second` must give the same document. The second pass cannot see
 whether they do. If they differ, a relationship can become an annotation or the

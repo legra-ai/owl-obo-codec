@@ -11,7 +11,8 @@ pub struct Limits {
     /// The bytes of all `intersection_of` and `union_of` clauses of a frame.
     pub operand_bytes: NonZeroUsize,
     /// The bytes of what is remembered until the end of the document: the
-    /// properties that were declared, and for each term with an
+    /// properties that were declared, the answers of a
+    /// [`RelationContext`](crate::RelationContext), and for each term with an
     /// `intersection_of` or `union_of` a hash of its ID.
     pub remembered_bytes: NonZeroUsize,
 }
@@ -46,9 +47,12 @@ pub enum Held {
 impl std::fmt::Display for Held {
     fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         out.write_str(match self {
-            Self::Header => "the header takes",
-            Self::Operands => "the operands of a frame take",
-            Self::Remembered => "what is remembered of the document takes",
+            Self::Header => "the header (Limits::header_bytes) takes",
+            Self::Operands => "the operands of a frame (Limits::operand_bytes) take",
+            Self::Remembered => {
+                "what is remembered of the document, with the answers about \
+                 imported relations (Limits::remembered_bytes), takes"
+            }
             Self::Relations => "the declared relations take",
         })
     }

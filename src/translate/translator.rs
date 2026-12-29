@@ -84,6 +84,11 @@ impl Translator {
         self.events.pop_front()
     }
 
+    #[cfg(feature = "format")]
+    pub(crate) fn has_events(&self) -> bool {
+        !self.events.is_empty()
+    }
+
     pub(super) fn emit(&mut self, event: OboEvent) {
         self.events.push_back((self.at, event));
     }

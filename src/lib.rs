@@ -5,6 +5,8 @@ mod context;
 mod document;
 mod error;
 mod event;
+#[cfg(feature = "format")]
+mod format;
 mod ids;
 mod item;
 mod limits;
@@ -20,6 +22,8 @@ pub use context::{ImportedRelation, RelationContext, RelationLookupError};
 pub use document::OboReader;
 pub use error::{FailedLookup, MeaningError, ReadError, SyntaxError};
 pub use event::{OboEvent, Untranslated};
+#[cfg(feature = "format")]
+pub use format::{OboFormat, OboFormatError};
 pub use item::{Clause, FrameKind, FrameStart, Item, Tag};
 pub use limits::{Held, Limits};
 pub use rdf_structural_model::DocumentPosition;

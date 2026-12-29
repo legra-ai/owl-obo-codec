@@ -520,6 +520,7 @@ version = "0.0.4"
 dependencies = [
  "fastobo",
  "fastobo-owl",
+ "futures-core",
  "horned-owl",
  "iri-rfc3987",
  "memchr",
@@ -532,9 +533,9 @@ dependencies = [
 
 [[package]]
 name = "owl-structural-model"
-version = "2.3.49"
+version = "2.3.56"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd844a1272d09357b83ef0dc3f415d12949d35dac3a05684cc2a44e579dbd75d"
+checksum = "09d39f0a69752be95a17e27decbcf7276c1e8ca839cae3bd4f3d4b1d522372f7"
 dependencies = [
  "futures-core",
  "iri-rfc3987",
@@ -542,6 +543,7 @@ dependencies = [
  "rhusky",
  "serde",
  "thiserror 2.0.24",
+ "tokio",
 ]
 
 [[package]]
